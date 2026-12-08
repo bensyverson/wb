@@ -1,12 +1,12 @@
 #!/bin/sh
-# Installs `wb` 0.1.0, the build the docs in this repo describe. Pinned: it never fetches "latest".
-#   curl -fsSL https://github.com/bensyverson/wb/releases/download/v0.1.0/install.sh | sh
+# Installs `wb` 0.1.1, the build the docs in this repo describe. Pinned: it never fetches "latest".
+#   curl -fsSL https://github.com/bensyverson/wb/releases/download/v0.1.1/install.sh | sh
 # Env: WB_INSTALL_DIR  where to put it (default $HOME/.local/bin)
 #      WB_RELEASE_BASE where the assets are (default the GitHub release); a folder URL, file:// works
 # Flag: --print-asset  print the asset this machine needs and stop
 set -eu
 
-VERSION="0.1.0"
+VERSION="0.1.1"
 BASE="${WB_RELEASE_BASE:-https://github.com/bensyverson/wb/releases/download/v$VERSION}"
 DIR="${WB_INSTALL_DIR:-${HOME:?HOME is not set}/.local/bin}"
 
@@ -41,7 +41,10 @@ else
   fail "needs sha256sum or shasum to verify the download"
 fi
 
-tmp="$(mktemp -d)"
+# The download folder sits in the install folder, which must be writable anyway: a sandbox may refuse the system temp
+# folder, and macOS `mktemp -d` with no template ignores TMPDIR.
+mkdir -p "$DIR" || fail "cannot create $DIR (set WB_INSTALL_DIR to a folder you can write)"
+tmp="$(mktemp -d "$DIR/.wb-install.XXXXXX")" || fail "cannot make a download folder in $DIR"
 trap 'rm -rf "$tmp"' EXIT
 
 get "$BASE/SHA256SUMS" "$tmp/SHA256SUMS" || fail "could not download $BASE/SHA256SUMS"
@@ -51,7 +54,6 @@ get "$BASE/$asset" "$tmp/wb" || fail "could not download $BASE/$asset"
 have="$(sum "$tmp/wb")"
 [ "$have" = "$want" ] || fail "checksum mismatch for $asset (wanted $want, got $have): nothing was installed"
 
-mkdir -p "$DIR"
 chmod 755 "$tmp/wb"
 mv "$tmp/wb" "$DIR/wb.new"
 mv "$DIR/wb.new" "$DIR/wb"
