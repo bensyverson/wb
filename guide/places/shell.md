@@ -10,7 +10,7 @@ If `wb` is on your PATH (`command -v wb`), use it and skip this: it holds the co
 curl -fsSL https://github.com/bensyverson/wb/releases/download/v<VERSION>/install.sh | sh
 ```
 
-It puts `wb` in `~/.local/bin` and says how to add that to PATH. No release for your machine: build it (Rust), core first.
+It puts `wb` in `~/.local/bin` and says how to reach it. No release for your machine: build it (Rust), core first.
 
 ```bench-shape
 git clone https://github.com/bensyverson/workbench <wbrepo>
@@ -23,7 +23,7 @@ cargo build --release -p wb-cli                                   # target/relea
 
 ## Set up
 
-Copy `guide/skeleton/` and work from inside it. `use <package>` finds `packages/<package>/` beside the file or above it; `view`, `workbench`, `units` and `shade` are built in. After every package edit: `wb package hash packages/<package>`. If your harness refuses that line, run it from a one-line script.
+Copy `guide/skeleton/` and work from inside it. `use <package>` finds `packages/<package>/` beside the file or above it; `view`, `workbench`, `units` and `shade` are built in. A stale package hash is a warning, not an error; `wb package hash packages/<package>` clears it.
 
 ## The loop
 
@@ -38,7 +38,8 @@ names
 @<T> hold el=<element from names>
 release
 wait for=<seconds>
-expect out=<output> value=<json>
+expect out=<output> value=<json>             # a float: within=<n>
+shot file=<name>.png
 expect text=<pub let> has="<text hook words>"
 set path=<program>.<key path> value=<literal>
 diagnostics
@@ -50,10 +51,10 @@ diagnostics
 
 **`wb check <workbench>.bench`** (composing only): `checked <file>: …`.
 
-**`wb bundle <program>.bench --out <page>.html`** prints `wrote <page>.html (…)`, about 10 MB. It checks first: an error refuses (exit 1, no page). A package it cannot find: `--package packages/<package>`.
+**`wb bundle <program>.bench --out <page>.html`** prints `wrote <page>.html (…)` and `artifact declaration: <json>` (`guide/places/artifact.md`). It checks first: an error refuses (exit 1, no page). A package it cannot find: `--package packages/<package>`.
 
 ## Hand it back
 
-Open the page from disk or give its full path. The editor holds the Program text; sliders and handles write numbers into it. Sound starts after the first click or key.
+Open the page from disk or give its full path. Sound starts after the first click or key.
 
-Done when: `check --deny-warnings` is `ok`, one `wb run` script with a gesture, an `expect` and `diagnostics` exits 0 (`guide/topics/testing.md`), `wb preview` exits 0, and the page is written.
+Done when: `check --deny-warnings` is `ok`, one `wb run` script with a gesture, an `expect` and `diagnostics` exits 0 (`guide/topics/testing.md`), `wb preview` exits 0, the page is written, and the book is offered and a Quick Start written (`guide/topics/book.md`).

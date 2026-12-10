@@ -68,6 +68,8 @@ pub language <B> {
 
 Each `preview` entry is a state and a Program. `wb preview <program>.bench` draws every view and panel on each, and fails on a trap, a misplaced attribute or a panel that overflows. Write one for an empty Program and one for a full one.
 
+For a workbench file, `wb check` shows what the page shows only in a pane: a view that traps when it renders (W001), a render-check finding (W007), a panel mistake (G003) and a GPU surface the page refuses (R-codes, also `wb gpu`), each with a nonzero exit; `wb play` does not render views.
+
 ## 5. Presets and refusals in the manifest
 
 A package's `wb-package.json` may list Programs that must check clean and Programs that must be refused, with the code:
@@ -78,6 +80,11 @@ A package's `wb-package.json` may list Programs that must check clean and Progra
 ```
 
 The page lists the examples as presets a person can open, and runs both lists as the package's tests. In a shell, `wb bench check` each example (`ok`) and each refusal (its code, or `wb bench build` for a `check` case). Every listed file is hashed like a module.
+
+## In a `wb run` script: floats and pictures
+
+- `expect out=<output> value=<number>` is exact: a float that reads `135` is not `135.2`. Add `within=<tolerance>`, an absolute difference in the output's own units, or bound it with `above=<n> below=<n>`.
+- `shot file=<name>.png` writes each pane as it is at that instant, `<name>-<pane>.<ext>`, into a folder that must exist: a panel is a PNG, a view an `.svg` (open it in a browser, or read its markup), the controls an `.html`. It is the only way to see a picture from a shell; `wb preview` prints text.
 
 ## Before you call it done
 
